@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>Rules ({{ ver }})</h1>
+<p class="muted">Changes create a new version and are logged. Old results keep the version they were computed with.</p>
+<form method="post" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+{% for k in ['freshness_hours','escalation_minutes','reminder_hours','high_factor','urgent_runway'] %}
+<label>{{ k }} <input name="{{ k }}" placeholder="{{ cfg.__dict__[k] }}"></label>{% endfor %}
+<button>Save</button></form>
+<h3>Current values</h3><pre>{{ cfg.to_json() }}</pre>{% endblock %}

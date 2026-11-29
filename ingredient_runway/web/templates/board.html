@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}<h1>Ingredient board</h1>
+<p class="muted">Sorted by urgency. "Needs verification" means the system will not guess; fix the listed gap.</p>
+{% if can('correct') %}<form method="post" action="{{ url_for('assess_all') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button>Re-check all</button></form>{% endif %}
+<table><tr><th>Ingredient</th><th>Status</th><th>Runway (service days)</th><th>Days to delivery</th><th>Confidence</th><th>Alert</th></tr>
+{% for r in rows %}<tr class="{{ 'urgent' if r.urgent }}">
+<td><a href="{{ url_for('ingredient', iid=r.ingredient_id) }}">{{ r.name }}</a></td>
+<td>{% if r.status == 'NEEDS_VERIFICATION' %}<span class="tag nv">Needs verification</span>
+ <ul class="reasons">{% for c in r.reasons %}<li>{{ nv_text.get(c, c) }}</li>{% endfor %}</ul>
+{% elif r.tier %}<span class="tag {{ r.tier|lower }}">{{ tier_label[r.tier] }}{{ ' (urgent)' if r.urgent }}</span>{% else %}<span class="muted">No assessment yet</span>{% endif %}</td>
+<td>{{ '%.1f'|format(r.runway) if r.runway is not none else '—' }} {{ r.unit if false }}</td>
+<td>{{ r.days if r.days is not none else '—' }}</td><td>{{ r.confidence or '—' }}</td>
+<td>{% if r.alert_id %}<a href="{{ url_for('alert', aid=r.alert_id) }}">{{ state_label[r.alert_state] }}</a>{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No ingredients yet. Add one under Enter data.</td></tr>{% endfor %}</table>{% endblock %}

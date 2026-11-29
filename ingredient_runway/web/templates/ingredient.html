@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}{% set i = d.ingredient %}
+<h1>{{ i.name }} <span class="muted">({{ i.unit }})</span></h1>
+{% if i.status == 'NEEDS_VERIFICATION' %}<p class="flash error">Needs verification: {% for c in i.nv_reasons %}{{ nv_text.get(c, c) }} {% endfor %}</p>{% endif %}
+<p>Latest count: {% if d.count %}<b>{{ d.count.quantity }} {{ i.unit }}</b> at {{ d.count.counted_at }}
+{% if can('correct') %}<form method="post" action="{{ url_for('correct', kind='count', rid=d.count.count_id) }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input name="quantity" size="6" placeholder="fix"><button>Correct</button></form>{% endif %}{% else %}none{% endif %}</p>
+<p>Open deliveries: {% for x in d.deliveries %}<b>{{ x.expected_date }}</b> {{ x.supplier }}
+{% if can('correct') %}<form method="post" action="{{ url_for('correct', kind='delivery', rid=x.delivery_id) }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input name="date" size="10" placeholder="YYYY-MM-DD"><button>Correct</button></form>{% endif %}
+<form method="post" action="{{ url_for('received') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="ingredient_id" value="{{ i.ingredient_id }}"><button>Mark received</button></form>{% else %}none{% endfor %}</p>
+{% if d.result %}<p>Latest assessment: <span class="tag {{ d.result.tier|lower }}">{{ tier_label[d.result.tier] }}</span> · runway {{ '%.2f'|format(d.result.body.runway_expected) }} days · confidence {{ d.result.confidence }}</p>{% endif %}
+<h3>Recent usage</h3><table><tr><th>Date</th><th>Quantity</th><th>Source</th><th></th></tr>
+{% for u in d.usage|reverse %}<tr><td>{{ u.date }}</td><td>{{ u.quantity }}</td><td>{{ u.source }}</td><td>
+{% if can('correct') %}<form method="post" action="{{ url_for('correct', kind='usage', rid=u.usage_id) }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input name="quantity" size="6"><button>Correct</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<h3>Alerts</h3><ul>{% for a in d.alerts %}<li><a href="{{ url_for('alert', aid=a.alert_id) }}">#{{ a.alert_id }}</a> {{ state_label[a.state] }} ({{ a.created_at }})</li>{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+{% if can('view_audit') %}<p><a href="{{ url_for('history', ingredient_id=i.ingredient_id) }}">Full history for this ingredient</a></p>{% endif %}{% endblock %}

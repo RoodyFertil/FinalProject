@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Ingredient Runway{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"></head><body>
+<header><a class="brand" href="{{ url_for('board') }}">Ingredient Runway</a>
+{% if user %}<nav>
+<a href="{{ url_for('board') }}">Board</a><a href="{{ url_for('alerts') }}">Alerts</a>
+<a href="{{ url_for('enter') }}">Enter data</a><a href="{{ url_for('notifications') }}">Notifications</a>
+{% if can('view_audit') %}<a href="{{ url_for('history') }}">History</a>{% endif %}
+{% if can('configure') %}<a href="{{ url_for('settings') }}">Rules</a>{% endif %}
+</nav>
+<form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<span class="who">{{ user.name }} ({{ user.role }})</span> <button class="link">Sign out</button></form>{% endif %}
+</header>
+{% if status.ai == 'unavailable' %}<div class="banner">AI wording service is unavailable. Alerts use the standard template text; all numbers are unaffected.</div>{% endif %}
+{% if status.email == 'unavailable' %}<div class="banner">Email is unavailable. Alerts are still shown here in the app.</div>{% endif %}
+<main>{% for cat, msg in get_flashed_messages(with_categories=true) %}<p class="flash {{ cat }}">{{ msg }}</p>{% endfor %}
+{% block body %}{% endblock %}</main>
+<footer>Decision support only. This tool never places or drafts an order. A person decides what to do.</footer></body></html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}<h1>Enter data</h1>
+{% macro csrfin() %}<input type="hidden" name="_csrf" value="{{ csrf }}">{% endmacro %}
+{% macro picker() %}<select name="ingredient_id" required>{% for i in ingredients %}<option value="{{ i.ingredient_id }}">{{ i.name }} ({{ i.unit }})</option>{% endfor %}</select>{% endmacro %}
+<section class="card"><h2>New ingredient</h2><form method="post" action="{{ url_for('add_ingredient') }}" class="row">{{ csrfin() }}
+<input name="name" placeholder="Name" required maxlength="40"><input name="unit" placeholder="Unit (kg, lb, l, each…)" required><button>Add</button></form></section>
+<section class="card"><h2>Stock count (now)</h2><form method="post" action="{{ url_for('add_count') }}" class="row">{{ csrfin() }}{{ picker() }}
+<input name="quantity" placeholder="Quantity" required inputmode="decimal"><input name="unit" placeholder="Unit (optional)"><button>Save count</button></form></section>
+<section class="card"><h2>Next delivery</h2><form method="post" action="{{ url_for('add_delivery') }}" class="row">{{ csrfin() }}{{ picker() }}
+<input name="date" type="date" required><input name="supplier" placeholder="Supplier (optional)"><button>Save delivery</button></form></section>
+<section class="card"><h2>Daily usage</h2><form method="post" action="{{ url_for('add_usage') }}" class="row">{{ csrfin() }}{{ picker() }}
+<input name="date" type="date" required><input name="quantity" placeholder="Quantity used" required inputmode="decimal"><input name="unit" placeholder="Unit (optional)"><button>Save usage</button></form>
+<h3>or upload a CSV</h3><p class="muted">Columns: ingredient, date (YYYY-MM-DD), quantity, unit (optional).</p>
+<form method="post" action="{{ url_for('upload_csv') }}" enctype="multipart/form-data" class="row">{{ csrfin() }}<input type="file" name="file" accept=".csv" required><button>Import</button></form></section>
+{% endblock %}

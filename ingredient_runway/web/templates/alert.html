@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block body %}
+{% set a = d.alert %}{% set r = d.result.body %}{% set p = d.packet %}
+<h1>{{ d.ingredient.name }}: {{ tier_label[d.result.tier] }}{{ ' (urgent)' if a.urgent }}</h1>
+<p>State: <b>{{ state_label[a.state] }}</b> · Confidence: <b>{{ d.result.confidence }}</b>
+{% if r.confidence_factors %}<span class="muted">({{ r.confidence_factors|join('; ') }})</span>{% endif %}</p>
+<section class="card"><h2>What the system says</h2>
+<p>{{ d.explanation.text }}</p>
+<p class="muted">Wording source: {{ 'AI, checked against the numbers' if d.explanation.origin == 'AI' else 'standard template' }}. The numbers below come from fixed rules, not from AI.</p></section>
+<section class="card"><h2>Evidence</h2>
+<table class="kv">
+<tr><th>On hand</th><td>{{ p.on_hand }} {{ p.unit }} (counted {{ p.count_ref.counted_at }} by user {{ p.count_ref.entered_by }})</td></tr>
+<tr><th>Next delivery</th><td>{{ p.delivery_ref.expected_date }} ({{ p.days_to_delivery }} service days away)</td></tr>
+<tr><th>Expected use until delivery</th><td>{{ '%.2f'|format(r.expected_total) }} {{ p.unit }}</td></tr>
+<tr><th>High-case use until delivery</th><td>{{ '%.2f'|format(r.high_total) }} {{ p.unit }}</td></tr>
+<tr><th>Runway (expected / high case)</th><td>{{ '%.2f'|format(r.runway_expected) }} / {{ '%.2f'|format(r.runway_high) }} service days</td></tr>
+<tr><th>Expected shortfall</th><td>{{ '%.2f'|format(r.shortfall_expected) }} {{ p.unit }}</td></tr>
+<tr><th>Pace vs normal</th><td>{{ '%.2f'|format(p.pace_ratio) }}{{ ' (clamped from %.2f)'|format(p.pace_ratio_raw) if p.pace_clamped }}</td></tr>
+<tr><th>History used</th><td>{{ p.history_days }} days of usage; rules {{ p.rules_version }}</td></tr></table>
+<h3>Day by day</h3><table><tr><th>Date</th><th>Typical use</th><th>Spread</th></tr>
+{% for x in p.days %}<tr><td>{{ x.date }}</td><td>{{ '%.2f'|format(x.baseline) }}</td><td>{{ '%.2f'|format(x.spread) if x.spread is not none else 'n/a' }}</td></tr>{% endfor %}</table></section>
+{% if a.state not in ('HANDLED','DISMISSED','SUPERSEDED','EXPIRED') and can('review') %}
+<section class="card"><h2>Your decision</h2><p class="muted">Nothing is ordered by this tool. Record what you did.</p>
+{% for act,label in [('acknowledge','Acknowledge'),('handled','Mark handled')] %}
+<form method="post" action="{{ url_for('review', aid=a.alert_id, action=act) }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}">
+{% if act == 'handled' %}<input name="reason" placeholder="What was done (optional)">{% endif %}<button>{{ label }}</button></form>{% endfor %}
+<form method="post" action="{{ url_for('review', aid=a.alert_id, action='dismiss') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<input name="reason" placeholder="Reason (required)" required><button>Dismiss</button></form></section>
+{% elif a.state in ('HANDLED','DISMISSED','SUPERSEDED','EXPIRED') %}<p class="muted">This alert is closed and read-only.</p>{% endif %}
+<h3>Review history</h3><ul>{% for v in d.reviews %}<li>{{ v.at }}: {{ v.action }} {{ '— ' + v.reason if v.reason }}</li>{% else %}<li class="muted">None yet.</li>{% endfor %}</ul>
+{% endblock %}

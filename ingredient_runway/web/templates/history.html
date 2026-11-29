@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>History{{ ' (one ingredient)' if iid }}</h1>
+<p>Tamper check on the whole log: {% if chain_ok %}<b class="okc">intact</b>{% else %}<b class="bad">BROKEN at event {{ bad }}</b>{% endif %}</p>
+<table><tr><th>#</th><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th>Change</th></tr>
+{% for e in rows %}<tr><td>{{ e.event_id }}</td><td>{{ e.at }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td><td>{{ e.entity }} {{ e.entity_id }}</td>
+<td class="small">{% if e.before %}from {{ e.before }} {% endif %}{% if e.after %}to {{ e.after }}{% endif %}</td></tr>{% endfor %}</table>{% endblock %}

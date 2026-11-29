@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Sign in</h1>
+<form method="post" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>Email <input name="email" type="email" required autofocus></label>
+<label>Password <input name="password" type="password" required></label>
+<button>Sign in</button></form>
+<p class="muted">Demo users (when started with --demo): staff@demo.test, manager@demo.test, owner@demo.test. Password: demo-password.</p>{% endblock %}
