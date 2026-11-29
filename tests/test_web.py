@@ -87,3 +87,9 @@ def test_logout_ends_session(app):
     t = token(c)
     c.post("/logout", data={"_csrf": t})
     assert c.get("/").status_code == 302
+
+
+def test_alert_page_shows_calendar_runout_date(app):
+    c = login(app.test_client(), "manager@demo.test")
+    page = c.get("/alert/1").data.decode()
+    assert "Expected run-out" in page and "during service on" in page

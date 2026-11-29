@@ -12,6 +12,7 @@
 <tr><th>Next delivery</th><td>{{ p.delivery_ref.expected_date }} ({{ p.days_to_delivery }} service days away)</td></tr>
 <tr><th>Expected use until delivery</th><td>{{ '%.2f'|format(r.expected_total) }} {{ p.unit }}</td></tr>
 <tr><th>High-case use until delivery</th><td>{{ '%.2f'|format(r.high_total) }} {{ p.unit }}</td></tr>
+<tr><th>Expected run-out</th><td>{% if r.runway_expected < p.days_to_delivery %}during service on <b>{{ p.days[r.runway_expected|int].date }}</b> (about {{ '%.0f'|format((r.runway_expected - (r.runway_expected|int)) * 100) }}% of the way through that day){% else %}not before the delivery{% endif %}</td></tr>
 <tr><th>Runway (expected / high case)</th><td>{{ '%.2f'|format(r.runway_expected) }} / {{ '%.2f'|format(r.runway_high) }} service days</td></tr>
 <tr><th>Expected shortfall</th><td>{{ '%.2f'|format(r.shortfall_expected) }} {{ p.unit }}</td></tr>
 <tr><th>Pace vs normal</th><td>{{ '%.2f'|format(p.pace_ratio) }}{{ ' (clamped from %.2f)'|format(p.pace_ratio_raw) if p.pace_clamped }}</td></tr>

@@ -28,7 +28,7 @@ Run: `python -m pytest` on Python 3.13, 73 tests, 73 passed (about 17 s). Automa
 ## Deviations and caveats
 
 - **T-15:** protection against edits is enforced by database triggers. The hash chain detects tampering by someone who drops the triggers, but cannot prevent it.
-- **T-17:** not performed. NFR-05 is unverified. Also, the alert screen shows runway in service days and the delivery date, not a calendar run-out date, so the report's wording "run-out date" is only partly met.
+- **T-17:** not performed. NFR-05 is unverified. The alert screen now also shows an expected run-out date (added after the first push), but this has not been tested with real users.
 - **T-18:** the 80% target is met on a generator I wrote; this is a consistency check, not validation.
 - **Name validation** allows hyphens, which the report did not (see README).
 - **Not tested:** live AI provider, real email delivery, concurrent users, browsers (only the Flask test client), accessibility.
