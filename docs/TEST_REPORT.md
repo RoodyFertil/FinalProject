@@ -20,7 +20,7 @@ Run: `python -m pytest` on Python 3.13, 73 tests, 73 passed (about 17 s). Automa
 | T-14 | No order function or route in the code; no banned language in explanations or notifications | Pass | `test_guardrails::test_T14_*` |
 | T-15 | Every state change audited; edits and deletes blocked; tampering detected | Pass, with a caveat (see below) | `test_T15_*`, `test_T15b_*` |
 | T-16 | Outbound AI payload has only the 13 approved fields, no names, emails, or supplier | Pass | `test_T16_*` |
-| T-17 | Usability walkthrough with 3+ non-developers | **Not run.** Protocol in `docs/T17_WALKTHROUGH.md` | n/a |
+| T-17 | Usability walkthrough with 3+ non-developers | **PENDING: not performed, no participants yet.** Protocol and blank results table in `docs/T17_WALKTHROUGH.md` | n/a |
 | T-18 | Backtest: catch rate and false alarms | Pass on synthetic data (see `docs/backtest_results.md` and its caveats) | `test_backtest::test_T18_*` |
 | T-19 | 50 ingredients assessed within 5 s | Pass (about 0.02 s), but this times a cached re-check; see LIMITATIONS 9 | `test_T19_*` |
 | T-20 | Instruction-like names rejected; injected AI output still rejected | Pass | `test_T20_*`, `test_T20b_*` |

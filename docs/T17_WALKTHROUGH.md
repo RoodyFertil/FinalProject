@@ -1,4 +1,6 @@
-# T-17 Usability walkthrough protocol (not yet performed)
+# T-17 Usability walkthrough protocol
+
+**Status: PENDING.** No participants have been tested. The table below is intentionally blank; no results have been invented or simulated.
 
 Requirement: NFR-05. Pass condition: each of three or more non-developers states, unaided, the ingredient, the reason, and roughly when it runs out.
 
